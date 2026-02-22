@@ -8,16 +8,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: '#0066FF',
-        'primary-light': '#E3F0FF',
-        'primary-dark': '#0052CC',
-        secondary: '#5AC8FA',
-        'text-primary': '#000000',
-        'text-secondary': '#666666',
+        primary: '#6366F1',
+        'primary-light': '#E0E7FF',
+        'primary-dark': '#4F46E5',
+        secondary: '#EC4899',
+        'accent-orange': '#F97316',
+        'accent-purple': '#A855F7',
+        'text-primary': '#1F2937',
+        'text-secondary': '#6B7280',
         'bg-light': '#FFFFFF',
-        'bg-gray': '#F5F5F5',
-        'bg-darker': '#F0F0F0',
-        border: '#E0E0E0',
+        'bg-gray': '#F9FAFB',
+        'bg-darker': '#F3F4F6',
+        'bg-dark': '#111827',
+        border: '#E5E7EB',
       },
       fontFamily: {
         sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Helvetica', 'Arial', 'sans-serif'],

@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'FitnessPro - Your Personal Training App',
-  description: 'Advanced fitness training with 350+ exercises, personalized plans, and smart rest timers',
+  title: 'DAVIDGYM - Dein persönlicher Trainingsbegleiter',
+  description: 'Fortgeschrittenes Fitnesstraining mit 350+ Übungen, personalisierten Plänen und smarten Pausen-Timern',
 }
 
 export default function RootLayout({
@@ -12,7 +12,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="de">
       <body className="bg-bg-light text-text-primary font-sans">
         {children}
       </body>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { ArrowLeft, Play, SkipForward, CheckCircle, Trophy, ChevronRight, Dumbbell, Clock, Zap } from 'lucide-react';
 import { WorkoutPlan } from '../lib/types';
 import RestTimer from './RestTimer';
 
@@ -20,7 +21,7 @@ export default function WorkoutScreen({ plan, dayIndex, onBack }: WorkoutScreenP
 
   const currentDay = plan.days[currentDayIndex];
   const currentExercise = currentDay.exercises[currentExerciseIndex];
-  const completedSetsForExercise = completedSets[currentExercise.id] || 0;
+  const completedSetsForExercise = completedSets[currentExercise?.id] || 0;
 
   const allExercisesCompleted = currentExerciseIndex >= currentDay.exercises.length;
   const isLastDay = currentDayIndex === plan.days.length - 1;
@@ -40,7 +41,6 @@ export default function WorkoutScreen({ plan, dayIndex, onBack }: WorkoutScreenP
       setCurrentSet(newCompletedSets + 1);
       setResting(true);
     } else {
-      // Move to next exercise
       if (currentExerciseIndex < currentDay.exercises.length - 1) {
         setCurrentExerciseIndex(currentExerciseIndex + 1);
         setCurrentSet(1);
@@ -151,64 +151,66 @@ function DayOverviewScreen({
 
   return (
     <div className="min-h-screen p-6 flex flex-col">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-6">
         <button
           onClick={onBack}
-          className="text-primary text-lg font-semibold"
+          className="flex items-center gap-1 text-primary font-semibold"
         >
-          ← Back
+          <ArrowLeft size={20} />
+          Zurück
         </button>
-        <span className="text-text-secondary">Day {dayNumber} of {totalDays}</span>
+        <span className="text-text-secondary font-medium">Tag {dayNumber} von {totalDays}</span>
       </div>
 
       <div className="flex-1 flex flex-col justify-between">
         <div>
-          <h1 className="text-4xl font-bold mb-2">{day.name}</h1>
-          <p className="text-text-secondary text-lg mb-8">{day.focus}</p>
+          <h1 className="text-3xl font-bold mb-1 text-gray-900">{day.name}</h1>
+          <p className="text-text-secondary text-lg mb-6">{day.focus}</p>
 
-          <div className="space-y-3">
+          {/* Summary Cards */}
+          <div className="grid grid-cols-2 gap-3 mb-6">
+            <div className="bg-gradient-to-br from-primary to-accent-purple rounded-2xl p-4 text-white">
+              <Dumbbell size={20} className="mb-2 opacity-80" />
+              <p className="text-2xl font-bold">{day.exercises.length}</p>
+              <p className="text-sm opacity-80">Übungen</p>
+            </div>
+            <div className="bg-gradient-to-br from-accent-orange to-secondary rounded-2xl p-4 text-white">
+              <Zap size={20} className="mb-2 opacity-80" />
+              <p className="text-2xl font-bold">{totalVolume}</p>
+              <p className="text-sm opacity-80">Gesamt-Volumen</p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
             {day.exercises.map((ex: any, idx: number) => (
               <div
                 key={ex.id}
-                className="bg-white rounded-2xl p-4 shadow-ios"
+                className="bg-white rounded-2xl p-4 shadow-ios border border-gray-100"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <p className="text-sm text-text-secondary">Exercise {idx + 1}</p>
-                    <h3 className="font-bold text-lg">{ex.exerciseName}</h3>
+                    <p className="text-xs text-primary font-semibold mb-1">Übung {idx + 1}</p>
+                    <h3 className="font-bold text-base text-gray-900">{ex.exerciseName}</h3>
                     <p className="text-sm text-text-secondary mt-1">
-                      {ex.sets} × {ex.reps} reps
+                      {ex.sets} x {ex.reps} Wdh.
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-xs text-text-secondary">Rest</p>
-                    <p className="font-semibold">{ex.restTime}s</p>
+                  <div className="text-right flex items-center gap-1 text-text-secondary">
+                    <Clock size={14} />
+                    <p className="font-semibold text-sm">{ex.restTime}s</p>
                   </div>
                 </div>
               </div>
             ))}
           </div>
-
-          <div className="bg-primary-light rounded-2xl p-6 mt-8">
-            <p className="text-sm font-semibold text-primary mb-2">Workout Summary</p>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-text-secondary text-sm">Exercises</p>
-                <p className="font-bold text-2xl">{day.exercises.length}</p>
-              </div>
-              <div>
-                <p className="text-text-secondary text-sm">Total Volume</p>
-                <p className="font-bold text-2xl">{totalVolume}</p>
-              </div>
-            </div>
-          </div>
         </div>
 
         <button
           onClick={onStart}
-          className="ios-button w-full text-lg py-4"
+          className="ios-button w-full text-lg py-4 mt-8 flex items-center justify-center gap-2 font-bold"
         >
-          Start Workout
+          <Play size={20} />
+          Workout starten
         </button>
       </div>
     </div>
@@ -240,66 +242,81 @@ function ExerciseScreen({
   onSkip,
   onBack,
 }: ExerciseScreenProps) {
+  const progress = (exerciseNumber / totalExercises) * 100;
+
   return (
-    <div className="min-h-screen p-6 flex flex-col bg-gradient-to-br from-primary-light to-bg-light">
-      <div className="flex items-center justify-between mb-8">
+    <div className="min-h-screen p-6 flex flex-col bg-gradient-to-br from-primary-light to-white">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
         <button
           onClick={onBack}
-          className="text-primary text-lg font-semibold"
+          className="flex items-center gap-1 text-primary font-semibold"
         >
-          ← Exit
+          <ArrowLeft size={20} />
+          Beenden
         </button>
-        <span className="text-text-secondary font-semibold">
+        <span className="text-text-secondary font-bold">
           {exerciseNumber}/{totalExercises}
         </span>
       </div>
 
+      {/* Progress Bar */}
+      <div className="w-full h-1.5 bg-gray-200 rounded-full mb-6 overflow-hidden">
+        <div
+          className="h-full rounded-full transition-all duration-500"
+          style={{
+            width: `${progress}%`,
+            background: 'linear-gradient(135deg, #6366F1 0%, #A855F7 100%)',
+          }}
+        />
+      </div>
+
       <div className="flex-1 flex flex-col justify-between">
         <div className="text-center">
-          <p className="text-sm text-text-secondary mb-2">{dayName}</p>
-          <h2 className="text-5xl font-bold mb-4">{exercise.exerciseName}</h2>
+          <p className="text-sm text-text-secondary mb-1">{dayName}</p>
+          <h2 className="text-4xl font-bold mb-6 text-gray-900">{exercise.exerciseName}</h2>
 
-          <div className="bg-white rounded-3xl p-8 shadow-ios-lg mb-8">
+          <div className="bg-white rounded-3xl p-8 shadow-ios-lg border border-gray-100 mb-6">
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <p className="text-text-secondary text-sm mb-2">SET</p>
-                <p className="text-6xl font-bold text-primary">{currentSet}/{totalSets}</p>
+                <p className="text-text-secondary text-sm mb-2 uppercase tracking-wide">Satz</p>
+                <p className="text-5xl font-bold text-primary">{currentSet}/{totalSets}</p>
               </div>
               <div>
-                <p className="text-text-secondary text-sm mb-2">REPS</p>
-                <p className="text-6xl font-bold">{exercise.reps}</p>
+                <p className="text-text-secondary text-sm mb-2 uppercase tracking-wide">Wdh.</p>
+                <p className="text-5xl font-bold text-gray-900">{exercise.reps}</p>
               </div>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-text-secondary text-sm mb-2">Rest after this set</p>
-              <p className="text-3xl font-bold text-primary">{exercise.restTime}s</p>
-            </div>
+          <div className="flex items-center justify-center gap-2 text-text-secondary">
+            <Clock size={16} />
+            <p className="text-sm">Pause nach diesem Satz: <span className="font-bold text-primary">{exercise.restTime}s</span></p>
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 mt-8">
           <button
             onClick={onCompleteSet}
-            className="ios-button w-full text-xl py-4 font-bold"
+            className="ios-button w-full text-xl py-4 font-bold flex items-center justify-center gap-2"
           >
-            Set Complete ✓
+            <CheckCircle size={22} />
+            Satz fertig
           </button>
 
           <button
             onClick={onSkip}
-            className="ios-button-secondary w-full text-lg py-3"
+            className="ios-button-secondary w-full text-base py-3 flex items-center justify-center gap-2"
           >
-            Skip Exercise
+            <SkipForward size={18} />
+            Übung überspringen
           </button>
 
           <button
             onClick={onBack}
-            className="w-full py-3 text-text-secondary font-semibold"
+            className="w-full py-3 text-text-secondary font-semibold text-sm"
           >
-            Exit Workout
+            Workout beenden
           </button>
         </div>
       </div>
@@ -327,52 +344,54 @@ function WorkoutCompleteScreen({
   onBack,
 }: WorkoutCompleteScreenProps) {
   return (
-    <div className="min-h-screen p-6 flex flex-col items-center justify-center bg-gradient-to-br from-primary-light to-bg-light">
+    <div className="min-h-screen p-6 flex flex-col items-center justify-center bg-gradient-to-br from-primary-light to-white">
       <div className="text-center">
         <div className="text-8xl mb-6 animate-bounce">🎉</div>
-        <h1 className="text-4xl font-bold mb-2">Awesome!</h1>
-        <p className="text-xl text-text-secondary mb-8">{dayName} completed</p>
+        <h1 className="text-4xl font-bold mb-2 text-gray-900">Stark!</h1>
+        <p className="text-xl text-text-secondary mb-8">{dayName} abgeschlossen</p>
 
-        <div className="bg-white rounded-3xl p-8 shadow-ios-lg mb-8">
+        <div className="bg-white rounded-3xl p-8 shadow-ios-lg border border-gray-100 mb-8">
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <p className="text-text-secondary text-sm mb-2">Today's Workout</p>
-              <p className="text-4xl font-bold text-primary">Day {dayNumber}</p>
+              <p className="text-text-secondary text-sm mb-2">Heutiges Workout</p>
+              <p className="text-4xl font-bold text-primary">Tag {dayNumber}</p>
             </div>
             <div>
-              <p className="text-text-secondary text-sm mb-2">Plan Progress</p>
-              <p className="text-4xl font-bold">{dayNumber}/{totalDays}</p>
+              <p className="text-text-secondary text-sm mb-2">Plan-Fortschritt</p>
+              <p className="text-4xl font-bold text-gray-900">{dayNumber}/{totalDays}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="w-full max-w-md space-y-3 mt-12">
+      <div className="w-full max-w-md space-y-3 mt-8">
         {!isLastDay ? (
           <>
             <button
               onClick={onNextDay}
-              className="ios-button w-full text-lg py-4"
+              className="ios-button w-full text-lg py-4 flex items-center justify-center gap-2 font-bold"
             >
-              Next Day
+              Nächster Tag
+              <ChevronRight size={20} />
             </button>
             <button
               onClick={onBack}
               className="ios-button-secondary w-full text-lg py-4"
             >
-              Back to Plans
+              Zurück zu Plänen
             </button>
           </>
         ) : (
           <>
-            <p className="text-center text-primary font-semibold">
-              🏆 Plan Complete!
-            </p>
+            <div className="text-center mb-4">
+              <Trophy size={32} className="text-accent-orange mx-auto mb-2" />
+              <p className="text-primary font-bold text-lg">Plan abgeschlossen!</p>
+            </div>
             <button
               onClick={onFinish}
-              className="ios-button w-full text-lg py-4"
+              className="ios-button w-full text-lg py-4 font-bold"
             >
-              Finish
+              Fertig
             </button>
           </>
         )}

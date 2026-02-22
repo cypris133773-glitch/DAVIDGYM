@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { ArrowLeft, Pause, Play, SkipForward, RotateCcw } from 'lucide-react';
 
 interface RestTimerProps {
-  restTime: number; // in seconds
+  restTime: number;
   exerciseName: string;
   currentSet: number;
   totalSets: number;
@@ -30,7 +31,6 @@ export default function RestTimer({
         setTimeLeft(prev => {
           if (prev <= 1) {
             setIsRunning(false);
-            // Play sound
             playBeep();
             return 0;
           }
@@ -43,7 +43,6 @@ export default function RestTimer({
   }, [isRunning, timeLeft]);
 
   const playBeep = () => {
-    // Create a simple beep sound
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
@@ -75,34 +74,36 @@ export default function RestTimer({
   const progress = ((restTime - timeLeft) / restTime) * 100;
 
   return (
-    <div className="min-h-screen p-6 flex flex-col items-center justify-center bg-gradient-to-br from-primary to-primary-dark">
+    <div className="min-h-screen p-6 flex flex-col items-center justify-center"
+      style={{ background: 'linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #EC4899 100%)' }}
+    >
       <div className="absolute top-6 left-6">
         <button
           onClick={onBack}
-          className="text-white text-lg font-semibold"
+          className="flex items-center gap-1 text-white font-semibold opacity-80"
         >
-          ← Exit
+          <ArrowLeft size={20} />
+          Beenden
         </button>
       </div>
 
-      <div className="text-center mb-12">
-        <p className="text-white text-opacity-80 text-lg mb-2">Rest time</p>
-        <p className="text-white text-lg font-semibold">{exerciseName}</p>
-        <p className="text-white text-opacity-70 text-sm">
-          Set {currentSet} of {totalSets}
+      <div className="text-center mb-10">
+        <p className="text-white opacity-80 text-lg mb-1">Pause</p>
+        <p className="text-white text-xl font-bold">{exerciseName}</p>
+        <p className="text-white opacity-70 text-sm mt-1">
+          Satz {currentSet} von {totalSets}
         </p>
       </div>
 
-      <div className="relative w-64 h-64 mb-12">
-        {/* Circular progress */}
+      <div className="relative w-64 h-64 mb-10">
         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
           <circle
             cx="50"
             cy="50"
             r="45"
             fill="none"
-            stroke="rgba(255,255,255,0.2)"
-            strokeWidth="3"
+            stroke="rgba(255,255,255,0.15)"
+            strokeWidth="4"
           />
           <circle
             cx="50"
@@ -110,17 +111,17 @@ export default function RestTimer({
             r="45"
             fill="none"
             stroke="white"
-            strokeWidth="3"
+            strokeWidth="4"
+            strokeLinecap="round"
             strokeDasharray={`${(progress / 100) * 283} 283`}
             style={{ transition: 'stroke-dasharray 1s linear' }}
           />
         </svg>
 
-        {/* Center time display */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <p className="text-6xl font-bold text-white font-mono">{displayTime}</p>
-          <p className="text-white text-opacity-80 text-sm mt-2">
-            {timeLeft === 0 ? '✓ Ready!' : 'Rest'}
+          <p className="text-white opacity-80 text-sm mt-2">
+            {timeLeft === 0 ? 'Bereit!' : 'Pause'}
           </p>
         </div>
       </div>
@@ -129,53 +130,65 @@ export default function RestTimer({
         {timeLeft > 0 ? (
           <button
             onClick={toggleTimer}
-            className="w-full py-4 bg-white text-primary font-bold rounded-full text-lg"
+            className="w-full py-4 bg-white text-primary font-bold rounded-full text-lg flex items-center justify-center gap-2 shadow-lg"
           >
-            {isRunning ? '⏸ Pause' : '▶ Resume'}
+            {isRunning ? (
+              <>
+                <Pause size={20} />
+                Pausieren
+              </>
+            ) : (
+              <>
+                <Play size={20} />
+                Fortsetzen
+              </>
+            )}
           </button>
         ) : (
           <button
             onClick={onComplete}
-            className="w-full py-4 bg-white text-primary font-bold rounded-full text-lg"
+            className="w-full py-4 bg-white text-primary font-bold rounded-full text-lg flex items-center justify-center gap-2 shadow-lg"
           >
-            Next Set →
+            Nächster Satz
           </button>
         )}
 
         <button
           onClick={handleSkip}
-          className="w-full py-3 bg-white bg-opacity-20 text-white font-semibold rounded-full"
+          className="w-full py-3 bg-white/20 text-white font-semibold rounded-full flex items-center justify-center gap-2"
         >
-          Skip Rest
+          <SkipForward size={18} />
+          Pause überspringen
         </button>
 
         <button
           onClick={onBack}
-          className="w-full py-3 text-white font-semibold text-opacity-70"
+          className="w-full py-3 text-white font-semibold opacity-70"
         >
-          Exit
+          Beenden
         </button>
       </div>
 
-      {/* Quick adjust buttons */}
-      <div className="mt-12 space-y-3 w-full max-w-md">
-        <p className="text-white text-opacity-70 text-center text-sm">Quick adjust</p>
+      {/* Quick adjust */}
+      <div className="mt-10 space-y-3 w-full max-w-md">
+        <p className="text-white opacity-60 text-center text-sm">Schnell anpassen</p>
         <div className="flex gap-2 justify-center">
           <button
             onClick={() => setTimeLeft(Math.max(0, timeLeft - 15))}
-            className="px-6 py-2 bg-white bg-opacity-20 text-white rounded-full font-semibold text-sm"
+            className="px-6 py-2 bg-white/20 text-white rounded-full font-semibold text-sm"
           >
             -15s
           </button>
           <button
             onClick={() => setTimeLeft(restTime)}
-            className="px-6 py-2 bg-white bg-opacity-20 text-white rounded-full font-semibold text-sm"
+            className="px-6 py-2 bg-white/20 text-white rounded-full font-semibold text-sm flex items-center gap-1"
           >
+            <RotateCcw size={14} />
             Reset
           </button>
           <button
             onClick={() => setTimeLeft(timeLeft + 15)}
-            className="px-6 py-2 bg-white bg-opacity-20 text-white rounded-full font-semibold text-sm"
+            className="px-6 py-2 bg-white/20 text-white rounded-full font-semibold text-sm"
           >
             +15s
           </button>

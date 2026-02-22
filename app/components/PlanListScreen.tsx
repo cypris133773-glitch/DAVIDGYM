@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowLeft, Plus, Trash2, ChevronRight, Dumbbell, CalendarDays } from 'lucide-react';
 import { WorkoutPlan } from '../lib/types';
 
 interface PlanListScreenProps {
@@ -19,32 +20,37 @@ export default function PlanListScreen({
 }: PlanListScreenProps) {
   return (
     <div className="min-h-screen p-6">
+      {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <button
           onClick={onBack}
-          className="text-primary text-lg font-semibold"
+          className="flex items-center gap-1 text-primary font-semibold"
         >
-          ← Back
+          <ArrowLeft size={20} />
+          Zurück
         </button>
-        <h1 className="text-3xl font-bold">My Plans</h1>
+        <h1 className="text-2xl font-bold text-gray-900">Meine Pläne</h1>
         <button
           onClick={onCreateNew}
-          className="text-primary text-lg font-semibold"
+          className="p-2 bg-gradient-to-br from-primary to-accent-purple rounded-xl text-white"
         >
-          +
+          <Plus size={20} />
         </button>
       </div>
 
       {plans.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24">
-          <div className="text-6xl mb-4">📋</div>
-          <h2 className="text-2xl font-bold mb-2">No Plans Yet</h2>
-          <p className="text-text-secondary mb-6">Create your first personalized workout plan</p>
+          <div className="p-6 bg-primary-light rounded-3xl mb-6">
+            <Dumbbell size={48} className="text-primary" />
+          </div>
+          <h2 className="text-2xl font-bold mb-2 text-gray-900">Noch keine Pläne</h2>
+          <p className="text-text-secondary mb-6 text-center">Erstelle deinen ersten personalisierten Trainingsplan</p>
           <button
             onClick={onCreateNew}
-            className="ios-button"
+            className="ios-button flex items-center gap-2"
           >
-            Create Plan
+            <Plus size={18} />
+            Plan erstellen
           </button>
         </div>
       ) : (
@@ -52,24 +58,31 @@ export default function PlanListScreen({
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className="bg-white rounded-2xl p-6 shadow-ios"
+              className="bg-white rounded-2xl p-5 shadow-ios border border-gray-100"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg">{plan.name}</h3>
-                  <p className="text-sm text-text-secondary">
-                    {plan.days.length} workouts · {plan.userProfile.trainingDaysPerWeek} days/week
-                  </p>
+                  <h3 className="font-bold text-lg text-gray-900">{plan.name}</h3>
+                  <div className="flex items-center gap-3 mt-1">
+                    <span className="flex items-center gap-1 text-sm text-text-secondary">
+                      <Dumbbell size={14} />
+                      {plan.days.length} Workouts
+                    </span>
+                    <span className="flex items-center gap-1 text-sm text-text-secondary">
+                      <CalendarDays size={14} />
+                      {plan.userProfile.trainingDaysPerWeek} Tage/Woche
+                    </span>
+                  </div>
                 </div>
                 <button
                   onClick={() => {
-                    if (confirm('Delete this plan?')) {
+                    if (confirm('Diesen Plan löschen?')) {
                       onDeletePlan(plan.id);
                     }
                   }}
-                  className="text-red-500 text-2xl ml-4"
+                  className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
                 >
-                  ✕
+                  <Trash2 size={18} />
                 </button>
               </div>
 
@@ -78,26 +91,30 @@ export default function PlanListScreen({
                   <button
                     key={day.id}
                     onClick={() => onSelectPlan(plan, idx)}
-                    className="w-full text-left p-3 rounded-xl bg-bg-gray hover:bg-primary-light transition-all"
+                    className="w-full text-left p-3 rounded-xl bg-gray-50 hover:bg-primary-light transition-all flex items-center justify-between group"
                   >
-                    <div className="font-semibold text-sm">{day.name}</div>
-                    <div className="text-xs text-text-secondary">
-                      {day.exercises.length} exercises
+                    <div>
+                      <div className="font-semibold text-sm text-gray-900">{day.name}</div>
+                      <div className="text-xs text-text-secondary">
+                        {day.exercises.length} Übungen
+                      </div>
                     </div>
+                    <ChevronRight size={16} className="text-gray-400 group-hover:text-primary transition-all" />
                   </button>
                 ))}
                 {plan.days.length > 3 && (
                   <button
                     onClick={() => onSelectPlan(plan)}
-                    className="w-full text-left p-3 rounded-xl text-primary font-semibold text-sm"
+                    className="w-full text-left p-3 rounded-xl text-primary font-semibold text-sm flex items-center gap-1 hover:bg-primary-light transition-all"
                   >
-                    View all {plan.days.length} workouts →
+                    Alle {plan.days.length} Workouts anzeigen
+                    <ChevronRight size={16} />
                   </button>
                 )}
               </div>
 
-              <div className="text-xs text-text-secondary">
-                Created {new Date(plan.createdAt).toLocaleDateString()}
+              <div className="text-xs text-text-secondary pt-3 border-t border-gray-100">
+                Erstellt am {new Date(plan.createdAt).toLocaleDateString('de-DE')}
               </div>
             </div>
           ))}

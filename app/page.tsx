@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Dumbbell, Plus, BookOpen, Zap } from 'lucide-react';
 import OnboardingScreen from './components/OnboardingScreen';
 import PlanListScreen from './components/PlanListScreen';
 import WorkoutScreen from './components/WorkoutScreen';
@@ -94,39 +95,53 @@ interface HomeScreenProps {
 function HomeScreen({ onStartOnboarding, onViewPlans, plansCount }: HomeScreenProps) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6">
-      <div className="text-center mb-12">
-        <div className="text-6xl mb-4">💪</div>
-        <h1 className="text-5xl font-bold text-text-primary mb-2">FitnessPro</h1>
-        <p className="text-lg text-text-secondary">Your Personal Training Companion</p>
+      {/* Hero Section */}
+      <div className="text-center mb-12 max-w-md">
+        <div className="flex justify-center mb-6">
+          <div className="p-4 bg-gradient-to-br from-primary to-accent-purple rounded-3xl">
+            <Dumbbell size={48} className="text-white" />
+          </div>
+        </div>
+        <h1 className="text-5xl font-bold text-gray-900 mb-3">DAVIDGYM</h1>
+        <p className="text-lg text-gray-600 font-medium">Dein persönlicher Trainingsbegleiter</p>
       </div>
 
-      <div className="w-full max-w-md space-y-4">
+      {/* CTA Buttons */}
+      <div className="w-full max-w-md space-y-3 mb-12">
         <button
           onClick={onStartOnboarding}
-          className="ios-button w-full text-lg py-4"
+          className="ios-button w-full text-lg py-4 flex items-center justify-center gap-2 font-semibold"
         >
-          Create New Plan
+          <Plus size={20} />
+          Neuen Plan erstellen
         </button>
 
         {plansCount > 0 && (
           <button
             onClick={onViewPlans}
-            className="ios-button-secondary w-full text-lg py-4 border-2 border-primary"
+            className="ios-button-secondary w-full text-lg py-4 flex items-center justify-center gap-2 font-semibold"
           >
-            My Plans ({plansCount})
+            <BookOpen size={20} />
+            Meine Pläne ({plansCount})
           </button>
         )}
       </div>
 
-      <div className="mt-16 max-w-md text-center">
-        <div className="bg-white rounded-2xl p-6 shadow-ios">
-          <h3 className="font-semibold text-text-primary mb-2">Features</h3>
-          <ul className="text-sm text-text-secondary space-y-2">
-            <li>✓ 350+ Premium Exercises</li>
-            <li>✓ Personalized Plans</li>
-            <li>✓ Smart Rest Timers</li>
-            <li>✓ Save & Track Progress</li>
-          </ul>
+      {/* Features */}
+      <div className="w-full max-w-md grid grid-cols-2 gap-3">
+        <div className="bg-white rounded-2xl p-4 shadow-ios border border-gray-100">
+          <div className="flex items-center gap-2 mb-2">
+            <Dumbbell size={20} className="text-primary" />
+            <h3 className="font-semibold text-gray-900">350+ Übungen</h3>
+          </div>
+          <p className="text-xs text-gray-600">Premium-Bewegungen</p>
+        </div>
+        <div className="bg-white rounded-2xl p-4 shadow-ios border border-gray-100">
+          <div className="flex items-center gap-2 mb-2">
+            <Zap size={20} className="text-accent-orange" />
+            <h3 className="font-semibold text-gray-900">Personalisiert</h3>
+          </div>
+          <p className="text-xs text-gray-600">Für dich optimiert</p>
         </div>
       </div>
     </div>
